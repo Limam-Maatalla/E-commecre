@@ -1,0 +1,32 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.product-card img {
+  height: 220px;
+  object-fit: cover;
+}
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+.price-tag {
+  font-weight: 700;
+  color: #0d6efd;
+}
+
+.old-price {
+  text-decoration: line-through;
+  color: #adb5bd;
+  font-size: 0.9rem;
+}
+
+.footer {
+  background-color: #212529;
+  color: #ced4da;
+  padding: 2rem 0;
+  margin-top: 3rem;
+}
