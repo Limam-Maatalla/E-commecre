@@ -1,7 +1,7 @@
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const User = require("../models/User");
-const Notification = require("../models/notification");
+const Notification = require("../models/Notification");
 const ApiError = require("../utils/apiError");
 
 // 1. إنشاء طلب جديد (يدعم الدفع عبر المحفظة، الدفع عند الاستلام، أو البطاقة)
