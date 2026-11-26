@@ -15,7 +15,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const topUpRoutes = require("./routes/topUpRoutes");
 
 connectDB();
-console.log("Email service configured:", Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS));
+// console.log("Email service configured:", Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS));
 
 const app = express();
 
