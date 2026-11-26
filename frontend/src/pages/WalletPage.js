@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Container, Table, Button, Alert, Spinner, Badge, Card, Form } from "react-bootstrap";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -12,7 +12,7 @@ const WalletPage = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [amountInput, setAmountInput] = useState(50);
 
-  const fetchMyTopUps = async () => {
+  const fetchMyTopUps = useCallback(async () => {
     try {
       setLoading(true);
       const { data } = await api.get("/topups/my-requests");
@@ -22,12 +22,12 @@ const WalletPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchMyTopUps();
     refreshUser();
-  }, []);
+  }, [fetchMyTopUps, refreshUser]);
 
   const handleOpenTopUp = () => {
     const numericAmount = Number(amountInput);

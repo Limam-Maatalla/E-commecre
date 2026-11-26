@@ -1,6 +1,3 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import api from "../api/axios";
-
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -9,7 +6,7 @@ export const AuthProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const token = JSON.parse(localStorage.getItem("userInfo"))?.token;
       if (!token) return;
@@ -21,13 +18,13 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.error("فشل في تحديث بيانات المستخدم");
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (user?.token) {
       refreshUser();
     }
-  }, []);
+  }, [user?.token, refreshUser]);
 
   const login = async (email, password) => {
     const { data } = await api.post("/auth/login", { email, password });
@@ -81,4 +78,4 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => useContext(AuthContext)

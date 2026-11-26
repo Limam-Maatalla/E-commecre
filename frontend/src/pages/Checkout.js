@@ -14,7 +14,7 @@ const Checkout = () => {
 
   useEffect(() => {
     refreshUser();
-  }, []);
+  }, [refreshUser]);
 
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value });
 

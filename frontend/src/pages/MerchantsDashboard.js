@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Container, Row, Col, Card, Button, Form, Alert, Table, Modal } from "react-bootstrap";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -29,18 +29,7 @@ const MerchantDashboard = () => {
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
 
-  useEffect(() => {
-    fetchMerchantProducts();
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      imagePreviews.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [imagePreviews]);
-
-  const fetchMerchantProducts = async () => {
+  const fetchMerchantProducts = useCallback(async () => {
     try {
       const { data } = await api.get("/products");
       const myProducts = (data.products || []).filter(
@@ -52,16 +41,27 @@ const MerchantDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?._id]);
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const { data } = await api.get("/categories");
       setCategories(data || []);
     } catch (err) {
       console.error("فشل تحميل الفئات");
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchMerchantProducts();
+    fetchCategories();
+  }, [fetchMerchantProducts, fetchCategories]);
+
+  useEffect(() => {
+    return () => {
+      imagePreviews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [imagePreviews]);
 
   const clearPreviews = () => {
     imagePreviews.forEach((url) => URL.revokeObjectURL(url));
