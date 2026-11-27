@@ -22,15 +22,25 @@ const app = express();
 // حماية ترويسات HTTP
 app.use(helmet());
 
-// ضبط CORS بشكل آمن (يدعم رابطاً واحداً أو عدة روابط مفصولة بفاصلة)
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((o) => o.trim())
+// ضبط CORS بشكل آمن (يدعم رابطاً واحداً أو عدة روابط مفصولة بفاصلة ويزيل الشرطة المائلة النهائية)
+const normalizeOrigin = (url = "") => url.trim().replace(/\/+$/, "");
+
+const rawOrigins = process.env.CLIENT_URL
+  ? [
+      ...process.env.CLIENT_URL.split(","),
+      "http://localhost:5173",
+      "http://localhost:3000",
+    ]
   : ["http://localhost:5173", "http://localhost:3000"];
+
+const allowedOrigins = [
+  ...new Set(rawOrigins.map(normalizeOrigin).filter(Boolean)),
+];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
         return callback(null, true);
       }
       return callback(new Error("غير مسموح بالاتصال من هذا المصدر (CORS)"));
@@ -55,15 +65,20 @@ const authLimiter = rateLimit({
   max: 25,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "تم تجاوز الحد المسموح لمحاولات الدخول أو التحقق، انتظر 15 دقيقة" },
+  message: {
+    message: "تم تجاوز الحد المسموح لمحاولات الدخول أو التحقق، انتظر 15 دقيقة",
+  },
 });
 
 app.use("/api", generalLimiter);
-// app.use("/api/auth", authLimiter);
 
 // مسار Webhook الخاص بـ Stripe يحتاج raw body
 if (stripeWebhook) {
-  app.post("/api/orders/webhook", express.raw({ type: "application/json" }), stripeWebhook);
+  app.post(
+    "/api/orders/webhook",
+    express.raw({ type: "application/json" }),
+    stripeWebhook
+  );
 }
 
 app.use(express.json({ limit: "2mb" }));
@@ -112,5 +127,3 @@ process.on("unhandledRejection", (err) => {
     process.exit(1);
   });
 });
-
-
